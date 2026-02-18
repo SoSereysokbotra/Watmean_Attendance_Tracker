@@ -67,6 +67,7 @@ export default function ClassDetailsPage({
   const [loading, setLoading] = useState(true);
   const [classData, setClassData] = useState<ClassDetails | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchClassDetails();
@@ -129,8 +130,25 @@ export default function ClassDetailsPage({
       student.email.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const removeStudent = (studentId: string) => {
-    setStudents(students.filter((s) => s.id !== studentId));
+  const removeStudent = async (studentId: string) => {
+    setRemovingId(studentId);
+    try {
+      const res = await fetch(`/api/teacher/classes/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId }),
+      });
+      if (res.ok) {
+        setStudents((prev) => prev.filter((s) => s.id !== studentId));
+      } else {
+        const data = await res.json();
+        console.error("Failed to remove student:", data.error);
+      }
+    } catch (error) {
+      console.error("Error removing student:", error);
+    } finally {
+      setRemovingId(null);
+    }
   };
 
   const getAttendanceColor = (rate: number) => {
@@ -188,10 +206,6 @@ export default function ClassDetailsPage({
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <Button variant="outline" className="w-full sm:w-auto">
-              <Mail size={16} className="mr-2" />
-              Email Class
-            </Button>
             <Link
               href={`/teacher/active?classId=${id}`}
               className="w-full sm:w-auto"
@@ -417,9 +431,19 @@ export default function ClassDetailsPage({
                                   variant="ghost"
                                   className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/50 h-9"
                                   onClick={() => removeStudent(student.id)}
+                                  disabled={removingId === student.id}
                                 >
-                                  <Trash size={16} className="mr-2" />
-                                  Remove
+                                  {removingId === student.id ? (
+                                    <Loader2
+                                      size={16}
+                                      className="mr-2 animate-spin"
+                                    />
+                                  ) : (
+                                    <Trash size={16} className="mr-2" />
+                                  )}
+                                  {removingId === student.id
+                                    ? "Removing..."
+                                    : "Remove"}
                                 </Button>
                               </PopoverContent>
                             </Popover>

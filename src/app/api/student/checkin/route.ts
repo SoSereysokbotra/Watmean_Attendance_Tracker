@@ -109,15 +109,15 @@ export async function POST(request: NextRequest) {
       sessionEnd.getTime() + GRACE_PERIOD_MINUTES * 60 * 1000,
     );
 
-    // if (now < sessionStart) {
-    //   return NextResponse.json(
-    //     {
-    //       error:
-    //         "This session has not started yet. Please wait until the scheduled start time to check in.",
-    //     },
-    //     { status: 400 },
-    //   );
-    // }
+    if (now < sessionStart) {
+      return NextResponse.json(
+        {
+          error:
+            "This session has not started yet. Please wait until the scheduled start time to check in.",
+        },
+        { status: 400 },
+      );
+    }
 
     if (now > graceEndTime) {
       const minutesAfterEnd = Math.floor(

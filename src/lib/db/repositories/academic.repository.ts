@@ -18,13 +18,16 @@ export class AcademicRepository {
       .select({
         id: attendanceRecords.id,
         className: classes.name,
+        classCode: classes.code,
         date: attendanceRecords.date,
         status: attendanceRecords.status,
         checkInTime: attendanceRecords.checkInTime,
         room: classes.room,
+        teacherName: users.fullName,
       })
       .from(attendanceRecords)
       .innerJoin(classes, eq(attendanceRecords.classId, classes.id))
+      .innerJoin(users, eq(classes.teacherId, users.id))
       .where(eq(attendanceRecords.studentId, userId))
       .orderBy(desc(attendanceRecords.date));
 
@@ -493,6 +496,20 @@ export class AcademicRepository {
    */
   static async deleteClass(classId: string) {
     return await db.delete(classes).where(eq(classes.id, classId));
+  }
+
+  /**
+   * Remove a student from a class (delete enrollment)
+   */
+  static async removeStudentFromClass(classId: string, studentId: string) {
+    return await db
+      .delete(enrollments)
+      .where(
+        and(
+          eq(enrollments.classId, classId),
+          eq(enrollments.studentId, studentId),
+        ),
+      );
   }
 
   /**
