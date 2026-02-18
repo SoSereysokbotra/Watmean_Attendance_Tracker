@@ -102,33 +102,35 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div
-          className="animate-in slide-in-from-bottom-6 duration-700 fill-mode-both"
+          className="animate-in slide-in-from-bottom-6 duration-700 fill-mode-both h-full"
           style={{ animationDelay: "100ms" }}
         >
           <StatsCard
             title="Overall Attendance"
             value={`${data.stats.attendancePercentage}%`}
             icon={<TrendingUp size={24} />}
+            className="h-full"
           />
         </div>
 
         {data.nextClass ? (
           <div
-            className="animate-in slide-in-from-bottom-6 duration-700 fill-mode-both"
+            className="animate-in slide-in-from-bottom-6 duration-700 fill-mode-both h-full"
             style={{ animationDelay: "200ms" }}
           >
             <NextClassCard
-              time={data.nextClass.schedule?.split(" ")[0] || "TBD"} // Simplified time extraction
+              time={data.nextClass.schedule?.split(" ")[0] || "TBD"}
               subject={data.nextClass.name}
               room={data.nextClass.room || "TBD"}
               professor={data.nextClass.teacherName || "TBD"}
               checkInPath={`/student/checkin?classId=${data.nextClass.id}`}
               isCheckedIn={data.nextClass.isCheckedIn}
+              className="h-full"
             />
           </div>
         ) : (
           <div
-            className="bg-card rounded-xl border border-border/40 p-6 flex flex-col justify-center items-center text-center shadow-sm animate-in slide-in-from-bottom-6 duration-700 fill-mode-both"
+            className="bg-card rounded-xl border border-border/40 p-6 flex flex-col justify-center items-center text-center shadow-sm animate-in slide-in-from-bottom-6 duration-700 fill-mode-both h-full"
             style={{ animationDelay: "200ms" }}
           >
             <div className="bg-brand-primary/10 p-3 rounded-full mb-3">
@@ -142,13 +144,14 @@ export default function DashboardPage() {
         )}
 
         <div
-          className="animate-in slide-in-from-bottom-6 duration-700 fill-mode-both"
+          className="animate-in slide-in-from-bottom-6 duration-700 fill-mode-both h-full"
           style={{ animationDelay: "300ms" }}
         >
           <StatsCard
             title="Late Arrivals"
             value={data.stats.lateArrivals.toString()}
             icon={<Clock size={24} />}
+            className="h-full"
           />
         </div>
       </div>
@@ -194,8 +197,7 @@ export default function DashboardPage() {
                           cls.status.charAt(0).toUpperCase() +
                           cls.status.slice(1)
                         }
-                      />
-                      \n{" "}
+                      />{" "}
                     </div>
                   );
                 });

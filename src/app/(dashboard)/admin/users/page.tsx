@@ -405,49 +405,7 @@ export default function UsersPage() {
                             <MoreVertical className="h-4 w-4 text-muted-foreground" />
                           </button>
 
-                          {activeMenu === user.id && (
-                            <div className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl bg-popover shadow-lg ring-1 ring-black/5 focus:outline-none z-20 animate-in fade-in zoom-in-95 duration-100">
-                              <div className="p-1">
-                                <div className="px-3 py-2 border-b border-border mb-1">
-                                  <p className="text-xs font-semibold text-foreground">
-                                    Manage Account
-                                  </p>
-                                </div>
-                                <button
-                                  onClick={() => openRoleModal(user)}
-                                  className="w-full text-left px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-primary rounded-md transition-colors flex items-center gap-2"
-                                >
-                                  <UserCog className="h-4 w-4" /> Change Role
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    toggleUserStatus(user.id, user.status);
-                                    setActiveMenu(null);
-                                  }}
-                                  className="w-full text-left px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-primary rounded-md transition-colors flex items-center gap-2"
-                                >
-                                  {user.status === "active" ? (
-                                    <Ban className="h-4 w-4" />
-                                  ) : (
-                                    <CheckCircle2 className="h-4 w-4" />
-                                  )}
-                                  {user.status === "active"
-                                    ? "Deactivate User"
-                                    : "Activate User"}
-                                </button>
-                                <div className="h-px bg-border my-1 mx-2" />
-                                <button
-                                  onClick={() => {
-                                    deleteUser(user.id);
-                                    setActiveMenu(null);
-                                  }}
-                                  className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-md transition-colors flex items-center gap-2"
-                                >
-                                  <Trash2 className="h-4 w-4" /> Delete Account
-                                </button>
-                              </div>
-                            </div>
-                          )}
+                          {/* Actions Menu Trigger Only - Dropdown removed, handled by global overlay */}
                         </div>
                       </td>
                     </tr>
@@ -588,6 +546,139 @@ export default function UsersPage() {
           onClick={() => setActiveMenu(null)}
         />
       )}
+
+      {/* Mobile Action Sheet */}
+      {activeMenu &&
+        (() => {
+          const activeUser = users.find((u) => u.id === activeMenu);
+          if (!activeUser) return null;
+          return (
+            <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-4 md:p-6">
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity animate-in fade-in"
+                onClick={() => setActiveMenu(null)}
+              />
+              {/* Sheet / Modal */}
+              <div className="relative w-full max-w-lg bg-card border border-border p-5 shadow-2xl rounded-t-[2rem] md:rounded-2xl animate-in slide-in-from-bottom md:slide-in-from-bottom-10 fade-in duration-300">
+                <div className="flex flex-col gap-2">
+                  <div className="mx-auto h-1.5 w-12 rounded-full bg-muted mb-6 md:hidden" />
+
+                  {/* Desktop Close Button */}
+                  <button
+                    onClick={() => setActiveMenu(null)}
+                    className="absolute top-4 right-4 p-2 rounded-full hover:bg-muted/50 hidden md:flex transition-colors"
+                  >
+                    <XCircle className="h-5 w-5 text-muted-foreground" />
+                  </button>
+
+                  <div className="text-center mb-6">
+                    <div className="inline-flex items-center justify-center h-16 w-16 md:h-20 md:w-20 rounded-full bg-primary/10 text-primary font-bold text-2xl md:text-3xl mb-4 ring-4 ring-primary/5">
+                      {activeUser.fullName.charAt(0).toUpperCase()}
+                    </div>
+                    <h3 className="font-semibold text-xl md:text-2xl text-foreground">
+                      {activeUser.fullName}
+                    </h3>
+                    <p className="text-muted-foreground text-sm md:text-base">
+                      {activeUser.email}
+                    </p>
+                    <div className="flex items-center justify-center gap-2 mt-3">
+                      <span className="px-2.5 py-1 rounded-full bg-muted text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                        {activeUser.role}
+                      </span>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium uppercase tracking-wide ${
+                          activeUser.status === "active"
+                            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                            : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                        }`}
+                      >
+                        {activeUser.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <button
+                      onClick={() => openRoleModal(activeUser)}
+                      className="w-full flex items-center gap-4 px-4 py-4 text-left font-medium bg-muted/50 rounded-2xl hover:bg-muted hover:shadow-sm hover:scale-[1.01] transition-all duration-200"
+                    >
+                      <div className="p-3 rounded-xl bg-background border border-border shadow-sm text-primary">
+                        <UserCog className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <span className="block text-base font-semibold text-foreground">
+                          Change Role
+                        </span>
+                        <span className="block text-xs text-muted-foreground mt-0.5">
+                          Update permissions and access levels
+                        </span>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        toggleUserStatus(activeUser.id, activeUser.status);
+                        setActiveMenu(null);
+                      }}
+                      className="w-full flex items-center gap-4 px-4 py-4 text-left font-medium bg-muted/50 rounded-2xl hover:bg-muted hover:shadow-sm hover:scale-[1.01] transition-all duration-200"
+                    >
+                      <div className="p-3 rounded-xl bg-background border border-border shadow-sm">
+                        {activeUser.status === "active" ? (
+                          <Ban className="h-5 w-5 text-orange-500" />
+                        ) : (
+                          <CheckCircle2 className="h-5 w-5 text-green-500" />
+                        )}
+                      </div>
+                      <div>
+                        <span className="block text-base font-semibold text-foreground">
+                          {activeUser.status === "active"
+                            ? "Deactivate User"
+                            : "Activate User"}
+                        </span>
+                        <span className="block text-xs text-muted-foreground mt-0.5">
+                          {activeUser.status === "active"
+                            ? "Suspend account access temporarily"
+                            : "Restore account access"}
+                        </span>
+                      </div>
+                    </button>
+
+                    <div className="h-px bg-border/50 my-2" />
+
+                    <button
+                      onClick={() => {
+                        deleteUser(activeUser.id);
+                        setActiveMenu(null);
+                      }}
+                      className="w-full flex items-center gap-4 px-4 py-4 text-left font-medium bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 rounded-2xl hover:bg-red-100 dark:hover:bg-red-900/30 hover:shadow-sm hover:scale-[1.01] transition-all duration-200"
+                    >
+                      <div className="p-3 rounded-xl bg-background border border-red-200 dark:border-red-900 shadow-sm">
+                        <Trash2 className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <span className="block text-base font-semibold">
+                          Delete Account
+                        </span>
+                        <span className="block text-xs opacity-80 mt-0.5">
+                          Permanently remove this user
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => setActiveMenu(null)}
+                    className="mt-4 w-full py-4 font-semibold text-muted-foreground hover:text-foreground rounded-2xl hover:bg-muted/50 transition-colors md:hidden"
+                  >
+                    Cancel
+                  </button>
+                  <div className="h-2 md:hidden" />
+                </div>
+              </div>
+            </div>
+          );
+        })()}
     </div>
   );
 }

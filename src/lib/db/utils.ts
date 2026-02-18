@@ -1,16 +1,7 @@
-/**
- * Database Utilities
- *
- * Common helper functions for database operations
- */
-
 import { db } from "./index";
 import { users, refreshTokens, verificationCodes } from "./schema";
 import { eq, and, lt, isNull, sql } from "drizzle-orm";
 
-/**
- * Database health check
- */
 export async function checkDatabaseConnection(): Promise<boolean> {
   try {
     await db.execute(sql`SELECT 1`);
@@ -21,9 +12,6 @@ export async function checkDatabaseConnection(): Promise<boolean> {
   }
 }
 
-/**
- * Get database statistics
- */
 export async function getDatabaseStats() {
   const [userCount] = await db
     .select({ count: sql<number>`count(*)::int` })

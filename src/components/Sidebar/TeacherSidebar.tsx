@@ -71,7 +71,11 @@ const SidebarItem = ({
   );
 
   if (href) {
-    return <Link href={href}>{content}</Link>;
+    return (
+      <Link href={href} onClick={onClick}>
+        {content}
+      </Link>
+    );
   }
 
   return <div onClick={onClick}>{content}</div>;
@@ -141,6 +145,12 @@ export default function TeacherSidebar({
     };
     fetchUser();
   }, []);
+
+  const handleLinkClick = () => {
+    if (window.innerWidth < 1024) {
+      toggleSidebar();
+    }
+  };
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -214,36 +224,42 @@ export default function TeacherSidebar({
             href="/teacher"
             isOpen={isOpen}
             exact
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={BookOpen}
             label="My Classes"
             href="/teacher/classes"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={CalendarCheck}
             label="Attendance"
             href="/teacher/active"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={Globe}
             label="Live Map"
             href="/teacher/map"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={BarChart3}
             label="Reports"
             href="/teacher/reports"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={Calendar}
             label="Schedule"
             href="/teacher/schedule"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
         </SidebarSection>
 
@@ -253,6 +269,7 @@ export default function TeacherSidebar({
             label="Settings"
             href="/teacher/settings"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
         </SidebarSection>
       </div>

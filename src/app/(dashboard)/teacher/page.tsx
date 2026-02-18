@@ -1,4 +1,3 @@
-// page.tsx (modified for mobile)
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -37,6 +36,18 @@ import {
 } from "@/components/ui/select";
 import { CreateClassModal } from "@/components/teacher/CreateClassModal";
 import { StudentsList } from "@/components/teacher/StudentsList";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 const TeacherLocationPicker = dynamic(
   () => import("@/components/teacher/TeacherLocationPicker"),
@@ -92,6 +103,7 @@ export default function TeacherDashboardPage() {
   const [loadingClasses, setLoadingClasses] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [isCreatingClass, setIsCreatingClass] = useState(false);
+  const [showConflictDialog, setShowConflictDialog] = useState(false);
 
   const [statsData, setStatsData] = useState({
     totalClasses: 0,
@@ -224,14 +236,7 @@ export default function TeacherDashboardPage() {
         setEditingSessionId(null);
         router.push("/teacher/active");
       } else if (response.status === 409) {
-        const data = await response.json();
-        if (
-          confirm(
-            "An active session already exists for this class. Would you like to view it?",
-          )
-        ) {
-          router.push("/teacher/active");
-        }
+        setShowConflictDialog(true);
       } else {
         console.error("Failed to launch session");
       }
@@ -525,6 +530,33 @@ export default function TeacherDashboardPage() {
           setIsCreatingClass(false);
         }}
       />
+
+      <AlertDialog
+        open={showConflictDialog}
+        onOpenChange={setShowConflictDialog}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Active Session Exists</AlertDialogTitle>
+            <AlertDialogDescription>
+              An active session already exists for this class. Would you like to
+              view it?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setShowConflictDialog(false);
+                router.push("/teacher/active");
+              }}
+              className="bg-brand-primary hover:bg-brand-primary/90 text-white"
+            >
+              View Session
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Launch/Edit Session Modal - made responsive */}
       {isModalOpen &&

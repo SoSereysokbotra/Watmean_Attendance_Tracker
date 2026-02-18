@@ -131,7 +131,7 @@ function LiveMapViewContent() {
         body: JSON.stringify({
           latitude: position[0],
           longitude: position[1],
-          classId: classId, // Include classId to check into specific class
+          classId: classId,
         }),
       });
 
@@ -158,7 +158,6 @@ function LiveMapViewContent() {
     );
   }
 
-  // Show "no active session" message
   if (!activeSession) {
     return (
       <div className="h-[calc(100vh-8rem)] bg-card rounded-2xl border border-border shadow-sm overflow-hidden flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">

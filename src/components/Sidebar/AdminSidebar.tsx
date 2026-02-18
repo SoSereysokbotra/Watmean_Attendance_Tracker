@@ -66,7 +66,11 @@ const SidebarItem = ({
   );
 
   if (href) {
-    return <Link href={href}>{content}</Link>;
+    return (
+      <Link href={href} onClick={onClick}>
+        {content}
+      </Link>
+    );
   }
 
   return <div onClick={onClick}>{content}</div>;
@@ -134,6 +138,12 @@ export default function AdminSidebar({
     };
     fetchUser();
   }, []);
+
+  const handleLinkClick = () => {
+    if (window.innerWidth < 1024) {
+      toggleSidebar();
+    }
+  };
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -207,18 +217,21 @@ export default function AdminSidebar({
             href="/admin/dashboard"
             isOpen={isOpen}
             exact
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={Users}
             label="User Directory"
             href="/admin/users"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={UserPlus}
             label="Invite Teacher"
             href="/admin/invites"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
         </SidebarSection>
 
@@ -228,6 +241,7 @@ export default function AdminSidebar({
             label="Settings"
             href="/admin/settings"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
         </SidebarSection>
       </div>

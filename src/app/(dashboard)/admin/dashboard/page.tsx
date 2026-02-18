@@ -163,7 +163,7 @@ function AdminDashboardContent() {
           <div className="space-y-3">
             <Link
               href="/admin/invites"
-              className="group flex items-center justify-between w-full p-3 bg-brand-primary text-light rounded-lg text-sm font-medium hover:bg-brand-primary/90 shadow-sm shadow-brand-primary/20 transition-all duration-300 hover:pl-4 active:scale-95"
+              className="group flex items-center justify-between w-full p-3 bg-brand-primary text-brand-light rounded-lg text-sm font-medium hover:bg-brand-primary/90 shadow-sm shadow-brand-primary/20 transition-all duration-300 hover:pl-4 active:scale-95"
             >
               <span className="flex items-center gap-2">
                 <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />{" "}

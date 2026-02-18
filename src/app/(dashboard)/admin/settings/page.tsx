@@ -108,7 +108,7 @@ export default function AdminSettingsView() {
           displayId={profile ? profile.id.substring(0, 8).toUpperCase() : ""}
           userData={adminData}
           onSave={handleSaveProfile}
-          isLoading={isSaving} // Pass loading state to the form if it supports it
+          isLoading={isSaving} 
         />
       )}
 

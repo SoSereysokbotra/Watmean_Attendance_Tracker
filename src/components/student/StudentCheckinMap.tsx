@@ -79,6 +79,7 @@ export default function StudentCheckinMap({
     <MapContainer
       center={targetLocation}
       zoom={15}
+      zoomControl={false}
       style={{ height: "100%", width: "100%" }}
     >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />

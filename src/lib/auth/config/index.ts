@@ -2,9 +2,9 @@ export const authConfig = {
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET!,
     refreshSecret: process.env.JWT_REFRESH_SECRET!,
-    accessExpiresIn: "15m",
-    refreshExpiresIn: "30d",
-    verificationExpiresIn: "10m",
+    accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN!,
+    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN!,
+    verificationExpiresIn: process.env.VERIFICATION_EXPIRES_IN!,
   },
   bcrypt: {
     saltRounds: 12,

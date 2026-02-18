@@ -50,7 +50,7 @@ export const SettingsLayout = ({
                   }}
                   className={`w-full flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 group ${
                     activeTab === item.id
-                      ? "bg-brand-primary text-primary-foreground shadow-md scale-105"
+                      ? "bg-brand-primary text-brand-light shadow-md scale-105"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground hover:translate-x-1"
                   }`}
                 >
@@ -59,7 +59,7 @@ export const SettingsLayout = ({
                       size={18}
                       className={
                         activeTab === item.id
-                          ? "text-primary-foreground"
+                          ? "text-brand-light"
                           : "text-muted-foreground group-hover:text-foreground"
                       }
                     />

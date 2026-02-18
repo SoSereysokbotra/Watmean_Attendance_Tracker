@@ -122,8 +122,8 @@ export default function InviteTeacherPage() {
         >
           <div className="bg-card p-4 sm:p-6 rounded-xl border border-border shadow-sm lg:sticky lg:top-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Send className="h-5 w-5 text-primary" />
+              <div className="p-2 bg-brand-primary/10 rounded-lg">
+                <Send className="h-5 w-5 text-brand-primary" />
               </div>
               <h2 className="text-lg font-semibold text-foreground">
                 Send Invitation
@@ -176,7 +176,7 @@ export default function InviteTeacherPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-brand-primary text-light rounded-lg px-4 py-2.5 text-sm font-semibold hover:bg-brand-primary/90 focus:ring-4 focus:ring-brand-primary/20 shadow-lg shadow-brand-primary/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none mt-2 hover:scale-105 active:scale-95 duration-300"
+                className="w-full bg-brand-primary text-brand-light rounded-lg px-4 py-2.5 text-sm font-semibold hover:bg-brand-primary/90 focus:ring-4 focus:ring-brand-primary/20 shadow-lg shadow-brand-primary/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none mt-2 hover:scale-105 active:scale-95 duration-300"
               >
                 {isLoading ? (
                   <>

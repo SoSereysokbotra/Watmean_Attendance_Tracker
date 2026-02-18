@@ -150,7 +150,7 @@ export default function TeacherLiveMap() {
         />
 
         {/* Floating Overlay Container */}
-        <div className="absolute top-0 left-0 right-0 z-100 p-2 pointer-events-none flex flex-col gap-2">
+        <div className="absolute top-0 left-0 right-0 z-[1000] p-2 pointer-events-none flex flex-col gap-2">
           {/* Header */}
           <div className="pointer-events-auto bg-card/80 backdrop-blur-md rounded-xl border border-border shadow-sm p-2 sm:p-3 flex flex-col sm:flex-row justify-between items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-700 fill-mode-both">
             <div className="flex items-center gap-3 w-full sm:w-auto">

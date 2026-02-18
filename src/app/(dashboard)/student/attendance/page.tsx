@@ -25,10 +25,15 @@ import { format } from "date-fns";
 
 export default function StudentAttendanceView() {
   const [activeTab, setActiveTab] = useState("all");
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  
+  // Changed default to undefined so the view defaults to "History" (All Time)
+  const [date, setDate] = useState<Date | undefined>(undefined);
 
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Pagination State
+  const [visibleCount, setVisibleCount] = useState(10);
 
   useEffect(() => {
     const fetchAttendance = async () => {
@@ -41,7 +46,8 @@ export default function StudentAttendanceView() {
             course: `${record.className} (${record.classCode})`,
             prof: record.teacherName, // Assuming join provides this
             room: record.room,
-            date: new Date(record.date).toLocaleDateString(),
+            // Storing standard locale string for display and comparison
+            date: new Date(record.date).toLocaleDateString(), 
             time: record.checkInTime || "--",
             status:
               record.status.charAt(0).toUpperCase() + record.status.slice(1),
@@ -62,12 +68,33 @@ export default function StudentAttendanceView() {
     fetchAttendance();
   }, []);
 
+  // Reset pagination when filters change
+  useEffect(() => {
+    setVisibleCount(10);
+  }, [activeTab, date]);
+
+  // Combined Filter Logic
   const filteredData = attendanceData.filter((item) => {
-    if (activeTab === "all") return true;
-    if (activeTab === "absent") return item.status === "Absent";
-    if (activeTab === "disputed") return item.status === "Disputed";
+    // Tab Filter
+    if (activeTab === "absent" && item.status !== "Absent") return false;
+    if (activeTab === "disputed" && item.status !== "Disputed") return false;
+
+    // Date Filter
+    if (date) {
+        // Compare the item's date string with the selected date string
+        if (item.date !== date.toLocaleDateString()) return false;
+    }
+
     return true;
   });
+
+  // Pagination Slice
+  const visibleData = filteredData.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredData.length;
+
+  const handleLoadMore = () => {
+    setVisibleCount((prev) => prev + 10);
+  };
 
   const getIcon = (label: string, size: number = 20) => {
     switch (label) {
@@ -101,6 +128,48 @@ export default function StudentAttendanceView() {
       ? Math.round(((presentCount + lateCount) / totalClasses) * 100)
       : 100;
 
+  const handleDownload = () => {
+    if (attendanceData.length === 0) return;
+
+    const headers = [
+      "Course",
+      "Professor",
+      "Room",
+      "Date",
+      "Time",
+      "Status",
+      "Signal",
+      "GPS",
+    ];
+    const csvContent = [
+      headers.join(","),
+      ...attendanceData.map((row) =>
+        [
+          `"${row.course}"`,
+          `"${row.prof}"`,
+          `"${row.room}"`,
+          `"${row.date}"`,
+          `"${row.time}"`,
+          `"${row.status}"`,
+          `"${row.signal}"`,
+          `"${row.gps}"`,
+        ].join(","),
+      ),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute(
+      "download",
+      `attendance_log_${format(new Date(), "yyyy-MM-dd")}.csv`,
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="max-w-7xl mx-auto space-y-8 p-4 sm:p-6 animate-in fade-in duration-700 bg-background min-h-screen">
       {/* Header Section */}
@@ -122,7 +191,7 @@ export default function StudentAttendanceView() {
             <PopoverTrigger asChild>
               <button className="flex items-center gap-2 px-4 py-2 bg-card border border-border text-muted-foreground rounded-xl text-sm font-semibold shadow-sm hover:bg-muted hover:border-muted-foreground/30 transition-all hover:scale-105 active:scale-95 duration-300">
                 <CalendarIcon size={16} />
-                {/* Optional: Show selected date or just "History" */}
+                {/* Show selected date or "History" if undefined */}
                 {date ? format(date, "PPP") : "History"}
               </button>
             </PopoverTrigger>
@@ -138,8 +207,11 @@ export default function StudentAttendanceView() {
             </PopoverContent>
           </Popover>
 
-          {/* DOWNLOAD BUTTON (Unchanged) */}
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-brand-primary text-primary-foreground rounded-xl text-sm font-semibold shadow-lg shadow-brand-primary/20 hover:bg-brand-primary/90 hover:shadow-brand-primary/30 transition-all active:scale-95 hover:scale-105 duration-300">
+          {/* DOWNLOAD BUTTON (Functional) */}
+          <button
+            onClick={handleDownload}
+            className="flex items-center gap-2 px-5 py-2.5 bg-brand-primary text-primary-foreground rounded-xl text-sm font-semibold shadow-lg shadow-brand-primary/20 hover:bg-brand-primary/90 hover:shadow-brand-primary/30 transition-all active:scale-95 hover:scale-105 duration-300"
+          >
             <Download size={16} /> Download Log
           </button>
         </div>
@@ -278,16 +350,6 @@ export default function StudentAttendanceView() {
             >
               Absences
             </button>
-            <button
-              onClick={() => setActiveTab("disputed")}
-              className={`px-3 py-1.5 text-xs font-bold shadow-sm rounded-lg border transition-all hover:scale-105 active:scale-95 duration-300 ${
-                activeTab === "disputed"
-                  ? "bg-card text-foreground border-border shadow-sm"
-                  : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/80"
-              }`}
-            >
-              Disputes
-            </button>
           </div>
         </div>
 
@@ -299,24 +361,14 @@ export default function StudentAttendanceView() {
           <div className="col-span-2 text-right pr-2">Status</div>
         </div>
 
-        {/* Rows */}
+        {/* Rows - MAPPED FROM VISIBLE DATA */}
         <div className="divide-y divide-border/50">
           {filteredData.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground">
               <p>No records found for this filter.</p>
             </div>
           ) : (
-            filteredData.map((record) => {
-              const bgColor =
-                record.colorClass === "brand-primary"
-                  ? "bg-brand-primary/10 border-brand-primary/20 text-brand-primary"
-                  : "bg-blue-50 border-blue-100 text-blue-600 dark:bg-blue-900/20 dark:border-blue-800/30 dark:text-blue-400";
-
-              const hoverBgColor =
-                record.colorClass === "brand-primary"
-                  ? "group-hover:bg-brand-primary group-hover:text-primary-foreground"
-                  : "group-hover:bg-blue-600 group-hover:text-primary-foreground";
-
+            visibleData.map((record) => {
               const hoverTextColor =
                 record.colorClass === "brand-primary"
                   ? `group-hover:text-brand-primary`
@@ -475,12 +527,17 @@ export default function StudentAttendanceView() {
           )}
         </div>
 
-        {/* Footer */}
-        <div className="bg-muted px-8 py-4 border-t border-border flex justify-center">
-          <button className="text-sm font-semibold text-muted-foreground hover:text-brand-primary flex items-center gap-1 transition-colors">
-            Load More Records <MoreHorizontal size={16} />
-          </button>
-        </div>
+        {/* Footer with FUNCTIONAL Load More Button */}
+        {hasMore && (
+          <div className="bg-muted px-8 py-4 border-t border-border flex justify-center">
+            <button
+              onClick={handleLoadMore}
+              className="text-sm font-semibold text-muted-foreground hover:text-brand-primary flex items-center gap-1 transition-colors"
+            >
+              Load More Records <MoreHorizontal size={16} />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

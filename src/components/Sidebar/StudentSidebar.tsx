@@ -70,7 +70,11 @@ const SidebarItem = ({
   );
 
   if (href) {
-    return <Link href={href}>{content}</Link>;
+    return (
+      <Link href={href} onClick={onClick}>
+        {content}
+      </Link>
+    );
   }
 
   return <div onClick={onClick}>{content}</div>;
@@ -125,6 +129,12 @@ export default function StudentSidebar({
     };
     fetchUser();
   }, []);
+
+  const handleLinkClick = () => {
+    if (window.innerWidth < 1024) {
+      toggleSidebar();
+    }
+  };
 
   const handleLogout = async () => {
     if (isLoggingOut) return; // Prevent double-click
@@ -214,24 +224,28 @@ export default function StudentSidebar({
             href="/student"
             isOpen={isOpen}
             exact
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={BookOpen}
             label="My Classes"
             href="/student/classes"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={CalendarCheck}
             label="Attendance"
             href="/student/attendance"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
           <SidebarItem
             icon={MapPin}
             label="Live Check-in"
             href="/student/checkin"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
         </SidebarSection>
 
@@ -241,6 +255,7 @@ export default function StudentSidebar({
             label="Settings"
             href="/student/settings"
             isOpen={isOpen}
+            onClick={handleLinkClick}
           />
         </SidebarSection>
       </div>
